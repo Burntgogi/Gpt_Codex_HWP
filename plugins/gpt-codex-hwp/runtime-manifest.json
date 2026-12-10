@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "gpt-codex-hwp",
   "pluginVersion": "0.3.6+codex.20261104000000",
-  "packageLockSha256": "35c7a69f4e5e9a6c40e68f8d6c25d88b3d4e04dbe864089743600426824bb756",
+  "packageLockSha256": "7c29e18a3f05229551380aaeaa806d38d7ee7b161e26824f1cdb0ea30ebdd19a",
   "mainEntries": [
     "dist/doctor-main.js",
     "dist/mcp-main.js",
@@ -362,7 +362,7 @@
     {
       "path": "package-lock.json",
       "size": 87017,
-      "sha256": "35c7a69f4e5e9a6c40e68f8d6c25d88b3d4e04dbe864089743600426824bb756"
+      "sha256": "7c29e18a3f05229551380aaeaa806d38d7ee7b161e26824f1cdb0ea30ebdd19a"
     },
     {
       "path": "package.json",
