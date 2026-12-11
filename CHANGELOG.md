@@ -4,6 +4,11 @@ This file records release tags and their publication status. Work under `Unrelea
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-12
+
+- Create Markdown exports from `hwp_read` with owner-only permissions on POSIX.
+- Include the Hono security update and the cross-spawn 7.1.2 lockfile update.
+
 ## [0.3.6] - 2026-11-04
 
 - Update Zod and the MCP SDK and resolve remaining npm dependency advisories.
@@ -419,7 +424,8 @@ this tag and candidate artifacts rather than retagging or replacing them.
 
 - Published the initial Windows x64 validated Gpt_Codex_HWP release.
 
-[Unreleased]: https://github.com/Burntgogi/Gpt_Codex_HWP/compare/v0.3.6...HEAD
+[Unreleased]: https://github.com/Burntgogi/Gpt_Codex_HWP/compare/v0.3.7...HEAD
+[0.3.7]: https://github.com/Burntgogi/Gpt_Codex_HWP/compare/v0.3.6...v0.3.7
 [0.3.6]: https://github.com/Burntgogi/Gpt_Codex_HWP/compare/v0.3.5...v0.3.6
 [0.3.5]: https://github.com/Burntgogi/Gpt_Codex_HWP/compare/v0.3.1...v0.3.5
 [0.3.4]: https://github.com/Burntgogi/Gpt_Codex_HWP/compare/v0.3.1...v0.3.4

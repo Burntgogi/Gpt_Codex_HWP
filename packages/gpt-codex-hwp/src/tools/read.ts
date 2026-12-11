@@ -164,7 +164,7 @@ export async function handleHwpRead(
         ...plannedAssets.files,
         ...(delivery.outputPath === undefined
           ? []
-          : [{ path: delivery.outputPath, data: parsed.markdown }]),
+          : [{ path: delivery.outputPath, data: parsed.markdown, mode: 0o600 }]),
       ];
       if (files.length === 0) {
         requireToolNotCancelled(context);
