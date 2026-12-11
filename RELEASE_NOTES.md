@@ -1,3 +1,9 @@
+# Gpt_Codex_HWP v0.3.7 릴리스 노트
+
+POSIX에서는 `hwp_read`가 추출한 Markdown 파일을 소유자만 읽고 쓸 수 있도록 생성합니다. Hono 보안 업데이트와 잠금 파일의 cross-spawn 7.1.2 업데이트를 포함합니다.
+
+---
+
 # Gpt_Codex_HWP v0.3.6 릴리스 노트
 
 Zod 4.6.7과 MCP SDK 1.32.2로 갱신했습니다. 내장 Kordoc 문서 라이브러리는 유지하고 사용하지 않는 독립 CLI와 MCP 및 해당 의존성을 제외했습니다. 소스·배포 잠금 파일을 모두 보안 CI에서 감사합니다.

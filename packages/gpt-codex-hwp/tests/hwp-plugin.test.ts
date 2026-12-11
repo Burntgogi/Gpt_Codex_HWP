@@ -768,6 +768,28 @@ test("hwp_read parses once and saves complete Markdown with a 64,000-character p
   assert.equal(parseCalls, 1);
 });
 
+test("hwp_read creates owner-only Markdown output on POSIX", async () => {
+  const { handleHwpRead } = await loadReadTool();
+  const outputPath = join(tmpRoot, "private-read.md");
+  generatedPaths.add(outputPath);
+
+  const result = await handleHwpRead(
+    { file_path: simplePath, markdown_output_path: outputPath },
+    async () => ({
+      success: true,
+      fileType: "hwpx",
+      markdown: "Private document content",
+      blocks: [],
+    }),
+  );
+
+  assert.equal(result.isError, false);
+  assert.equal(await readFile(outputPath, "utf8"), "Private document content");
+  if (process.platform !== "win32") {
+    assert.equal((await stat(outputPath)).mode & 0o777, 0o600 & ~process.umask());
+  }
+});
+
 test("hwp_read refuses unsafe Markdown output targets without overwriting", async (t) => {
   const { handleHwpRead } = await loadReadTool();
   setActiveAllowedRootsPolicy(

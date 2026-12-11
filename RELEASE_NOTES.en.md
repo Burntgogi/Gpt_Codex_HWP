@@ -1,3 +1,9 @@
+# Gpt_Codex_HWP v0.3.7 Release Notes
+
+On POSIX, `hwp_read` creates extracted Markdown files with read and write permissions restricted to the owner. This release includes the Hono security update and the cross-spawn 7.1.2 lockfile update.
+
+---
+
 # Gpt_Codex_HWP v0.3.6 Release Notes
 
 Upgrade Zod to 4.6.7 and the MCP SDK to 1.32.2. Keep the vendored Kordoc document library while omitting its unused standalone CLI, MCP, and their dependencies. Security CI audits both lockfiles.

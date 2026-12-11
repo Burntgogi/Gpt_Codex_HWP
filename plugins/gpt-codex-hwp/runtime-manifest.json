@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "productId": "gpt-codex-hwp",
-  "pluginVersion": "0.3.6+codex.20261104000000",
-  "packageLockSha256": "7c29e18a3f05229551380aaeaa806d38d7ee7b161e26824f1cdb0ea30ebdd19a",
+  "pluginVersion": "0.3.7+codex.20261212000000",
+  "packageLockSha256": "a77d224b8daaaecb0118a540b7a4407ace9fac570b1f6d5b46566a5dbfc13384",
   "mainEntries": [
     "dist/doctor-main.js",
     "dist/mcp-main.js",
@@ -12,7 +12,7 @@
     {
       "path": ".codex-plugin/plugin.json",
       "size": 1208,
-      "sha256": "0ad66b94f5ecb8e8c15edce6d1bc9786322bf582135c6f135a9d6b9b43640b9b"
+      "sha256": "cbf8effddec64766a98895db9cb42a29e28d0d3eefe8fe6743ab843656e0869f"
     },
     {
       "path": ".npmrc",
@@ -32,7 +32,7 @@
     {
       "path": "dist/generated/project-metadata.js",
       "size": 140,
-      "sha256": "9f5664d41d61f023a99683f99baa19d06150848130e3e3cbc8284cfce6e69664"
+      "sha256": "22687bbef22495b027489c055f179080a6ed07af7e52071b8b1e9fe290dfba0c"
     },
     {
       "path": "dist/install-runtime.js",
@@ -221,8 +221,8 @@
     },
     {
       "path": "dist/tools/read.js",
-      "size": 13107,
-      "sha256": "3d2d50d554ca9a809aa852f5893993a0bdcc86c3c8a30d836bd072b71fe60cbf"
+      "size": 13120,
+      "sha256": "f6f91bd063fcdd6aae174ccc74b1dda42c519ecf3c23bcae5d8e1d2a35bd6a57"
     },
     {
       "path": "dist/tools/rhwp-backend.js",
@@ -362,12 +362,12 @@
     {
       "path": "package-lock.json",
       "size": 87017,
-      "sha256": "7c29e18a3f05229551380aaeaa806d38d7ee7b161e26824f1cdb0ea30ebdd19a"
+      "sha256": "a77d224b8daaaecb0118a540b7a4407ace9fac570b1f6d5b46566a5dbfc13384"
     },
     {
       "path": "package.json",
       "size": 743,
-      "sha256": "b44c76c4e12f5b1c0f2f0b3c1dc10dbae9c7d93e614b12dd6bf186189458d46e"
+      "sha256": "4d062438b9083f5a434fe13e5e407bd23443adde962923b5c9bf1e938f889729"
     },
     {
       "path": "scripts/hwpx-safe-edit/hwpxlib.py",
