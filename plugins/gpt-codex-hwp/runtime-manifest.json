@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "productId": "gpt-codex-hwp",
-  "pluginVersion": "0.3.7+codex.20261212000000",
-  "packageLockSha256": "a77d224b8daaaecb0118a540b7a4407ace9fac570b1f6d5b46566a5dbfc13384",
+  "pluginVersion": "0.3.8+codex.20261212000001",
+  "packageLockSha256": "bc125fbef76cc94e56efbfae5be65d606e326ea959bba53ab46813fa1d197fd8",
   "mainEntries": [
     "dist/doctor-main.js",
     "dist/mcp-main.js",
@@ -12,7 +12,7 @@
     {
       "path": ".codex-plugin/plugin.json",
       "size": 1208,
-      "sha256": "cbf8effddec64766a98895db9cb42a29e28d0d3eefe8fe6743ab843656e0869f"
+      "sha256": "bf00dbd1a1e7f37ab30b3a61ac6eb625c9777d3afa7859a89272a06adc4d171d"
     },
     {
       "path": ".npmrc",
@@ -32,7 +32,7 @@
     {
       "path": "dist/generated/project-metadata.js",
       "size": 140,
-      "sha256": "22687bbef22495b027489c055f179080a6ed07af7e52071b8b1e9fe290dfba0c"
+      "sha256": "beca897435b74555d8189394cc58eb51db04fe216c271033836d36edbc32d585"
     },
     {
       "path": "dist/install-runtime.js",
@@ -362,12 +362,12 @@
     {
       "path": "package-lock.json",
       "size": 87017,
-      "sha256": "a77d224b8daaaecb0118a540b7a4407ace9fac570b1f6d5b46566a5dbfc13384"
+      "sha256": "bc125fbef76cc94e56efbfae5be65d606e326ea959bba53ab46813fa1d197fd8"
     },
     {
       "path": "package.json",
       "size": 743,
-      "sha256": "4d062438b9083f5a434fe13e5e407bd23443adde962923b5c9bf1e938f889729"
+      "sha256": "ea3cef9a3e7d4a1586cba5a55ea7ec63198c919786fb15aaee3cb563675ba48f"
     },
     {
       "path": "scripts/hwpx-safe-edit/hwpxlib.py",

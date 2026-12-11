@@ -1,3 +1,9 @@
+# Gpt_Codex_HWP v0.3.8 Release Notes
+
+Verified public release including owner-only POSIX permissions (`0o600`) for Markdown files exported by `hwp_read`, the Hono security update, and `cross-spawn` 7.1.2 in both source and distribution lockfiles. (`v0.3.7` tag was left unpublished due to commit identity mismatch in the release gate.)
+
+---
+
 # Gpt_Codex_HWP v0.3.7 Release Notes
 
 On POSIX, `hwp_read` creates extracted Markdown files with read and write permissions restricted to the owner. This release includes the Hono security update and the cross-spawn 7.1.2 lockfile update.
