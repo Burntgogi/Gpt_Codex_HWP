@@ -1,3 +1,9 @@
+# Gpt_Codex_HWP v0.3.8 릴리스 노트
+
+POSIX에서 `hwp_read`가 추출한 Markdown 파일을 소유자 전용 권한(`0o600`)으로 생성하며, Hono 보안 업데이트와 소스·배포 잠금 파일의 `cross-spawn` 7.1.2 업데이트를 포함한 검증 공개 릴리스입니다. (`v0.3.7` 태그는 커밋 서명자 불일치로 미게시.)
+
+---
+
 # Gpt_Codex_HWP v0.3.7 릴리스 노트
 
 POSIX에서는 `hwp_read`가 추출한 Markdown 파일을 소유자만 읽고 쓸 수 있도록 생성합니다. Hono 보안 업데이트와 잠금 파일의 cross-spawn 7.1.2 업데이트를 포함합니다.

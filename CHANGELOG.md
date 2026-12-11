@@ -4,7 +4,12 @@ This file records release tags and their publication status. Work under `Unrelea
 
 ## [Unreleased]
 
-## [0.3.7] - 2026-12-12
+## [0.3.8] - 2026-12-12
+
+- Cut verified public release tag with neutral contributor commit identity (`v0.3.7` tag was not published due to squash-merge committer mismatch in `release:artifacts`).
+- Ships owner-only POSIX permissions for `hwp_read` Markdown exports, Hono security update, and `cross-spawn@7.1.2` in both source and runtime lockfiles.
+
+## [0.3.7] - 2026-12-12 (unreleased tag)
 
 - Create Markdown exports from `hwp_read` with owner-only permissions on POSIX.
 - Include the Hono security update and the cross-spawn 7.1.2 lockfile update.
