@@ -3,7 +3,7 @@
   "version": "0.3.8",
   "private": true,
   "type": "module",
-  "license": "LicenseRef-Serio-Permissive-1.1",
+  "license": "LicenseRef-Serio-Permissive-1.2",
   "packageManager": "npm@10.9.7",
   "engines": { "node": ">=22" },
   "config": {
