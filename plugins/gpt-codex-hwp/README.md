@@ -11,7 +11,7 @@
   <a href="https://github.com/Burntgogi/Gpt_Codex_HWP/actions/workflows/security.yml"><img alt="Security" src="https://github.com/Burntgogi/Gpt_Codex_HWP/actions/workflows/security.yml/badge.svg"></a>
   <img alt="Version v0.3.5" src="https://img.shields.io/badge/version-v0.3.5-2EA44F">
   <img alt="Node.js 22 이상" src="https://img.shields.io/badge/Node.js-22%2B-43853D">
-  <a href="LICENSE"><img alt="Apache-2.0 라이선스" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <a href="LICENSE"><img alt="SE-PL-P-1.1 라이선스" src="https://img.shields.io/badge/License-SE--PL--P--1.1-blue"></a>
 </p>
 
 <p align="center">
@@ -352,7 +352,7 @@ Pixelify Sans는 최종 배너의 래스터화된 제목을 제작할 때만 사
 
 ## 라이선스
 
-Gpt_Codex_HWP 프로젝트는 [Apache-2.0](LICENSE)으로 배포됩니다. 제3자 구성 요소와 제작 입력물은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 기재된 각각의 라이선스를 따릅니다.
+Gpt_Codex_HWP 프로젝트는 [SE-PL-P-1.1](LICENSE)으로 배포됩니다. 제3자 구성 요소와 제작 입력물은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 기재된 각각의 라이선스를 따릅니다.
 
 ## 기여 및 저장소 운영
 
