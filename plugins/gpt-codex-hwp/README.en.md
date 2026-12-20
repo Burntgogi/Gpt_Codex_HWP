@@ -11,7 +11,7 @@
   <a href="https://github.com/Burntgogi/Gpt_Codex_HWP/actions/workflows/security.yml"><img alt="Security" src="https://github.com/Burntgogi/Gpt_Codex_HWP/actions/workflows/security.yml/badge.svg"></a>
   <img alt="Version v0.3.5" src="https://img.shields.io/badge/version-v0.3.5-2EA44F">
   <img alt="Node.js 22 or later" src="https://img.shields.io/badge/Node.js-22%2B-43853D">
-  <a href="LICENSE"><img alt="Apache-2.0 license" src="https://img.shields.io/badge/license-Apache--2.0-blue"></a>
+  <a href="LICENSE"><img alt="SE-PL-P-1.1 license" src="https://img.shields.io/badge/License-SE--PL--P--1.1-blue"></a>
 </p>
 
 <p align="center">
@@ -350,7 +350,7 @@ Pixelify Sans was used only to render title text into the final raster banner; t
 
 ## License
 
-Gpt_Codex_HWP is distributed under [Apache-2.0](LICENSE). Third-party components and production inputs remain subject to their respective licenses in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Gpt_Codex_HWP is distributed under [SE-PL-P-1.1](LICENSE). Third-party components and production inputs remain subject to their respective licenses in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Contributing and governance
 

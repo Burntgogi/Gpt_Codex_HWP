@@ -131,7 +131,7 @@ Kordoc vendor/provenance, or the runtime generator require explicit owner review
 
 ## Licensing
 
-Project-authored code is offered under [Apache-2.0](LICENSE). Upstream and adapted
+Project-authored code is offered under [SE-PL-P-1.1](LICENSE). Upstream and adapted
 components retain their own copyright and license terms. Preserve notices and see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) before copying or updating
 Kordoc, rhwp, hwpx-editing-skill, or another third-party component.
