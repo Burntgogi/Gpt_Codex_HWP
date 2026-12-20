@@ -96,7 +96,7 @@ semantic verification, public-content scans, and deterministic release checks ar
 defense-in-depth; hostile documents still belong in an OS sandbox or separate
 least-privilege account.
 
-Project-authored code is SE-PL-P-1.1. Kordoc, rhwp, adapted hwpx-editing-skill
+Project-authored code is SE-PL-P-1.2. Kordoc, rhwp, adapted hwpx-editing-skill
 material, and other dependencies preserve their upstream licenses and notices in
 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Windows x64 is the verified
 development platform. macOS Apple Silicon is a compatibility target, but device

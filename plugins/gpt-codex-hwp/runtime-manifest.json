@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "productId": "gpt-codex-hwp",
   "pluginVersion": "0.3.8+codex.20261212000001",
-  "packageLockSha256": "06ef5929f021f98a97e27a0e2d8f597b5b6439e782dbdf21157947fe48c5e173",
+  "packageLockSha256": "d072366127b86f0f34cea2a28110791cdbbae2778474df5c58a7c161984987d6",
   "mainEntries": [
     "dist/doctor-main.js",
     "dist/mcp-main.js",
@@ -12,7 +12,7 @@
     {
       "path": ".codex-plugin/plugin.json",
       "size": 1229,
-      "sha256": "c5ba5ea0f399e6486ddf54dad1e23626c72bcbc7b8b8106f9f35a4ea1dfb2ed9"
+      "sha256": "6968bfd960c0de8346d2eb4552d074efaf80e06737e167fbad02b7a5393027e3"
     },
     {
       "path": ".npmrc",
@@ -362,12 +362,12 @@
     {
       "path": "package-lock.json",
       "size": 87038,
-      "sha256": "06ef5929f021f98a97e27a0e2d8f597b5b6439e782dbdf21157947fe48c5e173"
+      "sha256": "d072366127b86f0f34cea2a28110791cdbbae2778474df5c58a7c161984987d6"
     },
     {
       "path": "package.json",
       "size": 764,
-      "sha256": "f83f9ede454deacfae946c10b3edef30fb66f62a6af230d7e53e168d50f52482"
+      "sha256": "777c3f66c01b81cb1ce8906e684c5983a23fac29aa25223e5f34cdce40c63da7"
     },
     {
       "path": "scripts/hwpx-safe-edit/hwpxlib.py",

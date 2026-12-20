@@ -108,7 +108,7 @@ test("governance documentation preserves project and upstream license boundaries
     text("CONTRIBUTING.md"),
   ]);
   for (const document of [readmeKo, readmeEn, contributing]) {
-    assert.match(document, /SE-PL-P-1\.1/u);
+    assert.match(document, /SE-PL-P-1\.2/u);
     assert.match(document, /THIRD_PARTY_NOTICES\.md/u);
   }
   assert.match(notices, /## Kordoc/u);
