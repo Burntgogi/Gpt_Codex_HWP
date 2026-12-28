@@ -72,7 +72,7 @@ test("dependency contract resolves patched production dependencies and projects 
     assert.equal(lock.packages?.["node_modules/@xmldom/xmldom"]?.version, "0.9.12", label);
     assert.equal(lock.packages?.["node_modules/sharp"]?.version, "0.35.5", label);
     assert.equal(lock.packages?.["node_modules/fast-uri"]?.version, "3.1.9", label);
-    assert.equal(lock.packages?.["node_modules/hono"]?.version, "4.13.16", label);
+    assert.equal(lock.packages?.["node_modules/hono"]?.version, "4.13.28", label);
     assert.equal(lock.packages?.["node_modules/qs"]?.version, "6.17.1", label);
     assert.equal(lock.packages?.["node_modules/ip-address"]?.version, "10.7.5", label);
     assert.equal(lock.packages?.["node_modules/cross-spawn"]?.version, "7.1.2", label);
