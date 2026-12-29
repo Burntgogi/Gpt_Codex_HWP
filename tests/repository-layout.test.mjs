@@ -173,6 +173,7 @@ async function regularFiles(root) {
 // bumping both of its manifests and recording the new content hash here.
 const KOREAN_OFFICIAL_DOC_CONTENT_SHA256 = Object.freeze({
   "0.1.0": "2c227445094710507f153c1074ce69027a50c5e35341a2972f1aab65a5ca2028",
+  "0.1.1": "4e81bca72155ecc53ca434b57f41202527dc7d74662ae6d3a72fb49681122e76",
 });
 
 test("korean-official-doc content is tied to its manifest version", async () => {
