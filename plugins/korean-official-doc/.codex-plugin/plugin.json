@@ -1,6 +1,6 @@
 {
   "name": "korean-official-doc",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Check Korean official document drafts against the statutory formatting rules before generating HWPX.",
   "author": {
     "name": "Gpt_Codex_HWP contributors"
