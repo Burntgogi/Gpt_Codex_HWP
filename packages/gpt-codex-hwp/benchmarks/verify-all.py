@@ -118,7 +118,38 @@ def bundle():
         (Path(tmp)/"in.json").write_text(json.dumps(request),encoding="utf8")
         command(exe,"oneshot","--root",tmp,"--request","in.json","--response","out.json",cwd=tmp,env=env)
         assert json.loads((Path(tmp)/"out.json").read_bytes())["structuredContent"]["ok"]
-    return dict(rust=int(rust[1]),passedTests=re.findall(r"^test (\S+) \.\.\. ok",log,re.M),package=archive,standaloneTools=tools,isolatedCalls=len(calls),binary=digest(EXE))
+        hancom_script_checked=False
+        if os.name=="nt":
+            ps_bytes=z.read("bin/hancom-preview.ps1")
+            assert ps_bytes==(ROOT/"scripts/hancom-preview.ps1").read_bytes()
+            ps_path=Path(tmp)/"hancom-preview.ps1"
+            ps_path.write_bytes(ps_bytes)
+            # Parse-only AST validation (0 syntax errors) without touching Hancom COM.
+            parse_cmd=(
+                f"$e=$null; [void][System.Management.Automation.Language.Parser]::ParseFile("
+                f"'{ps_path}',[ref]$null,[ref]$e); if($e.Count -gt 0){{throw ($e|Out-String)}}"
+            )
+            command("powershell.exe","-NoProfile","-Command",parse_cmd,cwd=tmp)
+            # Negative-input guards must fail BEFORE New-Object HWPFrame.HwpObject is ever reached.
+            bad_txt=Path(tmp)/"bad.txt"
+            bad_txt.write_text("not hwpx",encoding="utf8")
+            existing_svg=Path(tmp)/"existing.svg"
+            existing_svg.write_text("keep",encoding="utf8")
+            for bad_args in (
+                ["-InputPath",str(bad_txt),"-OutputPath",str(Path(tmp)/"out1.svg")],
+                ["-InputPath",str(Path(tmp)/src),"-OutputPath",str(Path(tmp)/"out2.png")],
+                ["-InputPath",str(Path(tmp)/src),"-OutputPath",str(existing_svg)],
+                ["-InputPath",str(Path(tmp)/src),"-OutputPath",r"\\invalid\share\out3.svg"],
+            ):
+                neg=subprocess.run(
+                    ["powershell.exe","-NoProfile","-File",str(ps_path),*bad_args],
+                    cwd=tmp,capture_output=True,timeout=30,
+                )
+                assert neg.returncode!=0, bad_args
+            assert existing_svg.read_text(encoding="utf8")=="keep"
+            assert not (Path(tmp)/"out1.svg").exists()
+            hancom_script_checked=True
+    return dict(rust=int(rust[1]),passedTests=re.findall(r"^test (\S+) \.\.\. ok",log,re.M),package=archive,standaloneTools=tools,isolatedCalls=len(calls),binary=digest(EXE),hancomScriptChecked=hancom_script_checked)
 
 
 def regressions():

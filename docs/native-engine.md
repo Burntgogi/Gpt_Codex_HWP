@@ -111,6 +111,7 @@ hwp_render_preview는 문서에 지정된 한글·영문 글꼴을 설치된 글
 - **Windows(한글 미설치 환경 포함)**: 한글 프로그램 글꼴(`함초롬바탕`, `HY신명조` 등)이 없으면 Windows 기본 한글 글꼴(`Malgun Gothic`, `Batang`, `Dotum`, `Gulim`)로 자동 별칭 매핑한다.
 - **Linux / macOS**: `Noto Sans CJK KR`, `Noto Serif CJK KR`, `NanumGothic`, `NanumMyeongjo`, `UnDotum`, `Apple SD Gothic Neo` 등을 자동 탐색한다. Linux 배포판에서는 `fonts-noto-cjk` 또는 `fonts-nanum` 패키지 설치를 권장한다.
 - **한글 글꼴이 전혀 없는 최소 Linux 컨테이너**: 설치된 글꼴이 없더라도 중단되지 않고 결정적 1em 비례 폭 추정으로 조판을 완료하며 `stats.unmeasured_glyphs`와 경고에 기록한다. `glyph_paths: true` 모드에서도 해당 글리프가 없는 경우 `.notdef` 깨짐 경로를 굽지 않고 `<text>` 폴백으로 원문을 보존한다.
+- **`glyph_paths: true` 라이선스 주의**: 기본 모드(`glyph_paths: false`)는 `<text>`만 출력해 글꼴 윤곽을 포함하지 않는다. `glyph_paths: true`는 설치된 글꼴의 글리프 윤곽을 SVG `<path>`로 변환하므로, 생성된 SVG를 외부에 공개·재배포할 때는 상용 글꼴 대신 `Noto Sans CJK KR`·`NanumGothic` 등 OFL 글꼴 환경에서 생성하는 것을 권장한다.
 
 사각형 배치 그림은 문단 기준에서 넓은 쪽에 본문을 배치한다. 그림 좌우에 동시에 흐르는 글, 한글 전용 수식, 큰 병합 표의 쪽 나눔과 인쇄 위치는 한글에서 최종 확인한다. hwp_validate에 layout_check를 켜면 파일을 추가로 쓰지 않고 미리보기 통계를 돌려준다. BROKEN_IMAGE_REFERENCE는 그림 연결, BROKEN_STYLE_REFERENCE는 서식 연결, UNPAIRED_FIELD는 필드 시작과 끝을 먼저 확인한다.
 
