@@ -1,3 +1,39 @@
+# Gpt_Codex_HWP v0.4.0 릴리스 노트
+
+- 준비일: 2026-12-30
+- 플러그인 버전: `0.4.0+codex.20261230230500`
+- 네이티브 크레이트 버전: `codex-hwp-native 0.4.0`
+
+[English](RELEASE_NOTES.en.md) | [README](README.md) | [사용 안내](docs/native-engine.md)
+
+## 핵심 변경 사항
+
+### 1. Rust 단독 네이티브 엔진 전환
+- 기존 Node.js / TypeScript / Sharp 런타임을 제거하고 단일 Rust 실행 파일(`codex-hwp-native`)로 전면 개편했다. 실행 시 Node.js, npm, Python 설치가 필요 없다.
+- 기존 `Sharp`(`libvips`, LGPL-3.0) 의존성이 완전히 제거됐으며, 잠긴 외부 Rust 크레이트 104개(플랫폼당) 전원이 허용적(MIT/Apache-2.0/BSD/Zlib 등) 라이선스다. 모든 배포 ZIP에 `RUST-NOTICES.txt`와 `SHA256SUMS`가 포함된다.
+- 9개 MCP 도구(`hwp_read`, `hwp_detect_format`, `hwp_validate`, `hwp_generate_hwpx`, `hwp_render_preview`, `hwp_create_svg_asset`, `hwp_patch_document`, `hwp_fill_form`, `hwp_insert_image`)와 `oneshot` 모드를 단일 바이너리로 제공한다.
+
+### 2. 독립 미리보기 엔진(`hwp_render_preview`) 정밀화
+- `rustybuzz` 직접 셰이핑, 공용 글꼴 캐시(`visual_font.rs`), 결합 문자·ZWJ 클러스터 보존, 선택형 `glyph_paths: true` SVG `<path>` 출력(`.notdef` 차단 및 `<text>` 폴백 포함)을 구현했다.
+- 병합·중첩 표 분할, 반복 머리행, 셀 여백·세로 정렬, 탭 정지·리더선, 문단 공백 압축(`condense`, 1px 하한), 언어별 `relSz`, 위·아래 첨자, `SQUARE` 그림 수직 오프셋, HWP 기준선(`0.85 * units`)·구역 첫 문단 `prev/2`·인라인 그림 하단 행간 규칙을 반영했다.
+- **크로스플랫폼 글꼴 폴백**: 한글 프로그램이 없는 일반 Windows(`Malgun Gothic`/`Batang`), Linux(`Noto Sans/Serif CJK KR`/`NanumGothic`/`UnDotum`), macOS(`Apple SD Gothic Neo`/`AppleMyungjo`)를 자동 매핑하며, 한글 글꼴이 전혀 없는 최소 Linux 컨테이너에서도 1em 추정 + `<text>` 폴백으로 중단 없이 동작한다.
+
+### 3. 배포·검증 파이프라인 보강
+- `release-verify.yml`을 Windows x64 / Linux x64 / macOS arm64 3OS 배포 매트릭스로 확장해 플랫폼별 ZIP·SPDX SBOM·provenance·`actions/attest` 서명을 생성한다.
+- Windows 배포본에 동봉되는 선택 도구 `bin/hancom-preview.ps1`에 대해 CI 단계에서 PowerShell AST 구문 검사와 비정상 입력 4종 차단 테스트를 자동 수행한다.
+
+## 알려진 한계 및 참고 사항
+- 독립 Rust 미리보기는 크로스플랫폼 오프라인 환경의 **구조·시각 동등성**을 목표로 하며, 한컴 한글 프로그램과의 100% RGB 픽셀 일치를 보증하지 않는다. 복잡한 병합 표·수식·최종 인쇄 확인은 Windows 한글 환경(`bin/hancom-preview.ps1` 또는 한글 인쇄 미리보기)에서 확인하는 것을 권장한다.
+- `glyph_paths: true`로 생성한 SVG를 외부에 공개·재배포할 때는 상용/한컴 글꼴 대신 `Noto Sans CJK KR`·`NanumGothic` 등 OFL 글꼴 환경 사용을 권장한다.
+
+## macOS 사용자 실기 리뷰 요청
+Apple Silicon / Intel macOS 환경에서 아래 명령을 실행하고 결과를 공유해 주시면 후속 릴리스에 반영한다.
+1. `cargo test --locked --release --manifest-path packages/gpt-codex-hwp/rust/Cargo.toml`
+2. `python -B packages/gpt-codex-hwp/benchmarks/verify-all.py`
+3. 한글 HWPX 문서에 `hwp_render_preview`(기본 및 `glyph_paths: true`) 실행 후 macOS 버전, `measured_glyphs`/`unmeasured_glyphs`(`Apple SD Gothic Neo`/`AppleMyungjo` 매핑 여부), 레이아웃 이상 여부 회신.
+
+---
+
 > Historical Node-based release. See the current README for the Rust package.
 
 # Gpt_Codex_HWP v0.3.8 릴리스 노트
