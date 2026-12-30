@@ -24,8 +24,10 @@ fn string(data: &[u8], i: &mut usize) -> Result<String> {
     *i += 2 + n * 2;
     Ok(String::from_utf16(
         &bytes
-            .chunks_exact(2)
-            .map(|s| u16::from_le_bytes([s[0], s[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|&s| u16::from_le_bytes(s))
             .collect::<Vec<_>>(),
     )?)
 }

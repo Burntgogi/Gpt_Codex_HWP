@@ -1028,9 +1028,8 @@ impl Pages {
             .get(self.section)
             .map(|d| d.footnote_line)
             .unwrap_or_default();
-        let mut count = self.col_notes.len();
         let mut added = 0usize;
-        for g in line.iter().filter(|v| v.note != 0) {
+        for (count, g) in (self.col_notes.len()..).zip(line.iter().filter(|v| v.note != 0)) {
             let note = &self.layout.notes[g.note as usize - 1];
             let nh = Self::note_item_height_hu(note);
             if count == 0 {
@@ -1041,7 +1040,6 @@ impl Pages {
                 added += fn_line.between_hu;
             }
             added += nh;
-            count += 1;
         }
         added
     }

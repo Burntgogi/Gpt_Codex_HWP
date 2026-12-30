@@ -29,8 +29,10 @@ fn decode(data: &[u8], text: &mut String, anchor: &mut impl FnMut([u8; 4], usize
     text.clear();
     text.reserve(data.len());
     let mut words = data
-        .chunks_exact(2)
-        .map(|b| u16::from_le_bytes([b[0], b[1]]));
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&b| u16::from_le_bytes(b));
     while let Some(c) = words.next() {
         match c {
             1..=9 | 11..=12 | 14..=23 => {
@@ -246,8 +248,10 @@ fn section(
                 if let Some(bytes) = le(&buf, 4).and_then(|len| buf.get(6..6 + 2 * len as usize)) {
                     match String::from_utf16(
                         &bytes
-                            .chunks_exact(2)
-                            .map(|s| u16::from_le_bytes([s[0], s[1]]))
+                            .as_chunks::<2>()
+                            .0
+                            .iter()
+                            .map(|&s| u16::from_le_bytes(s))
                             .collect::<Vec<_>>(),
                     ) {
                         Ok(script) => outline.append(&script),

@@ -30,6 +30,7 @@ struct Hit {
     end: u32,
 }
 
+#[derive(Clone, Copy)]
 struct Matcher {
     roots: [u16; 65536],
     nodes: [Node; NODES],
@@ -177,7 +178,7 @@ impl Matcher {
     }
 }
 
-const INITIAL: Matcher = Matcher {
+static INITIAL: Matcher = Matcher {
     roots: [0; 65536],
     nodes: [EMPTY; NODES],
     hits: [Hit {

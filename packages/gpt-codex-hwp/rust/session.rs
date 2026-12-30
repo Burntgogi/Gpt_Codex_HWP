@@ -65,8 +65,8 @@ fn sparse(data: &[u8]) -> bool {
     let mut table = [0_u32; 512];
     let mut hits = 0;
     for start in [0, data.len() / 2, data.len() - 512] {
-        for word in data[start..start + 512].chunks_exact(4) {
-            let v = u32::from_le_bytes(word.try_into().unwrap());
+        for &word in data[start..start + 512].as_chunks::<4>().0 {
+            let v = u32::from_le_bytes(word);
             let slot = &mut table[(v.wrapping_mul(2654435761) >> 23) as usize];
             if *slot == v {
                 hits += 1;
