@@ -4438,14 +4438,15 @@ fn measure(glyphs: &mut [Glyph], layout: &Layout, cache: &mut FontCache) -> (usi
             && !g.block
             && !g.skip
             && continues_cluster(glyphs[i - 1].c, g.c)
+            && glyphs[i - 1].style == g.style
         {
             if let Some(prev_assigned) = assigned[i - 1] {
-                if glyphs[i - 1].style == g.style
-                    && (assigned[i].is_none() || glyphs[i - 1].c == '\u{200D}')
-                {
+                if assigned[i].is_none() || glyphs[i - 1].c == '\u{200D}' {
                     assigned[i] = Some(prev_assigned);
                     combining_attached[i] = true;
                 }
+            } else if glyphs[i - 1].c == '\u{200D}' || is_combining_mark(g.c) {
+                assigned[i] = None;
             }
         }
     }
@@ -7747,13 +7748,15 @@ mod tests {
         zlayout.sheet.right = hu_to_px(zlayout.sheet.right_hu);
         let (zsvg, _) = render(&ztext, empty(), &json!({}), &[], true, zlayout)?;
         let zdoc = resvg::usvg::roxmltree::Document::parse(std::str::from_utf8(&zsvg)?)?;
-        let has_zwj = zdoc
+        let zruns: Vec<&str> = zdoc
             .descendants()
             .filter(|n| n.has_tag_name("text"))
-            .any(|n| n.text().is_some_and(|t| t.contains(zwj)));
+            .filter_map(|n| n.text())
+            .collect();
+        let has_zwj = zruns.iter().any(|t| t.contains(zwj));
         assert!(
             has_zwj,
-            "ZWJ cluster must remain intact inside a single <text> run across wrap boundary"
+            "ZWJ cluster must remain intact inside a single <text> run across wrap boundary: {zruns:?}"
         );
         Ok(())
     }
