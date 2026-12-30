@@ -1,3 +1,5 @@
+> Historical Node-based release. See the current README for the Rust package.
+
 # Gpt_Codex_HWP v0.3.8 Release Notes
 
 Verified public release including owner-only POSIX permissions (`0o600`) for Markdown files exported by `hwp_read`, the Hono security update, and `cross-spawn` 7.1.2 in both source and distribution lockfiles. (`v0.3.7` tag was left unpublished due to commit identity mismatch in the release gate.)

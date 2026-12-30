@@ -4,6 +4,11 @@ This file records release tags and their publication status. Work under `Unrelea
 
 ## [Unreleased]
 
+- Add opt-in session reuse for follow-up searches, a bounded Rust/WASM multi-pattern scanner and linear process-tree traversal.
+- Search Markdown using `query` or `queries` in one protected read. Optional `text_only` uses the existing rhwp Rust/WASM backend.
+- Generate HWPX with explicit local images, tables and an optional preview in one call. Account for top and bottom margins in simple generated tables (#25).
+- Stream section font checks and avoid repeated parsing of filled documents.
+
 ## [0.3.8] - 2026-12-12
 
 - Cut verified public release tag with neutral contributor commit identity (`v0.3.7` tag was not published due to squash-merge committer mismatch in `release:artifacts`).

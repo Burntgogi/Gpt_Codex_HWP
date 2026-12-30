@@ -37,7 +37,7 @@ const WINDOWS_SUPERVISOR = fileURLToPath(new URL(
 const TEXT_DECODER = new TextDecoder("utf-8", { fatal: true });
 const TEXT_EXTENSIONS = new Set([
   "", ".cjs", ".cs", ".cts", ".css", ".csv", ".html", ".js", ".json", ".md",
-  ".map", ".mjs", ".mts", ".ps1", ".py", ".svg", ".ts", ".txt", ".xml", ".yaml", ".yml",
+  ".map", ".mjs", ".mts", ".ps1", ".py", ".rs", ".svg", ".ts", ".txt", ".xml", ".yaml", ".yml",
 ]);
 const BINARY_EXTENSIONS = new Set([
   ".bmp", ".dll", ".gif", ".hwp", ".ico", ".jpeg", ".jpg", ".otf", ".png", ".tif",
@@ -770,6 +770,8 @@ function binaryRecord(paths, size, sha256Value) {
 }
 
 function isKnownTextFilename(label) {
+  if (label === "packages/gpt-codex-hwp/rust/Cargo.lock" ||
+      label === "packages/gpt-codex-hwp/rust/Cargo.toml") return true;
   return [".gitignore", ".npmrc", "LICENSE", "NOTICE"].includes(basename(label));
 }
 
@@ -960,6 +962,7 @@ async function startBoundedProcessInternal(tool, args, options, forceTracker, wi
   let childCloseReceipt;
   let supervisor;
   let startupHelper;
+  let startupAborted = false;
   try {
     if (process.platform === "win32") {
       child = spawn(process.execPath, [windowsRunner], {
@@ -979,7 +982,9 @@ async function startBoundedProcessInternal(tool, args, options, forceTracker, wi
           child,
           (owner) => { startupHelper = owner; },
           forceTracker,
-          options.onFailureDiagnostic,
+          (code) => {
+            if (!startupAborted) reportPublicProcessFailure(options.onFailureDiagnostic, code);
+          },
         ),
       ]), deadline);
       supervisor = startup[1];
@@ -1004,7 +1009,11 @@ async function startBoundedProcessInternal(tool, args, options, forceTracker, wi
         await dispatchPublicProcessInput(child, child.stdin, input, deadline);
       }
     }
-  } catch {
+  } catch (failure) {
+    // Teardown closes the helper's streams and can itself cross the deadline.
+    // Neither event should overwrite the original startup failure.
+    startupAborted = true;
+    const timedOut = failure?.code === "PUBLIC_PROCESS_TIMEOUT" || Date.now() >= deadline;
     const cleanup = await abortPublicProcessStartup({
       child,
       childCloseReceipt,
@@ -1013,7 +1022,7 @@ async function startBoundedProcessInternal(tool, args, options, forceTracker, wi
       platform: process.platform,
       timeoutMs: 1_000,
     });
-    const error = codedError(Date.now() >= deadline ? "PUBLIC_PROCESS_TIMEOUT" : "PUBLIC_PROCESS_START");
+    const error = codedError(timedOut ? "PUBLIC_PROCESS_TIMEOUT" : "PUBLIC_PROCESS_START");
     error.terminationFailed = !cleanup.verified;
     error.startupCleanup = cleanup;
     throw error;
@@ -1176,6 +1185,7 @@ export async function dispatchPublicProcessInput(child, input, payload, deadline
     || typeof input.end !== "function" || typeof child?.once !== "function") {
     throw codedError("PUBLIC_PROCESS_START");
   }
+  if (Date.now() >= deadline) throw codedError("PUBLIC_PROCESS_TIMEOUT");
   const dispatch = new Promise((resolvePromise, reject) => {
     let settled = false;
     const finish = (error) => {
@@ -1459,7 +1469,11 @@ async function readExactControlLine(stream, expected, maxBytes) {
 
 async function withinDeadline(promise, deadline) {
   const remaining = deadline - Date.now();
-  if (remaining <= 0) throw codedError("PUBLIC_PROCESS_TIMEOUT");
+  if (remaining <= 0) {
+    // The caller already started the operation. Observe late rejections on abort.
+    void Promise.resolve(promise).catch(() => {});
+    throw codedError("PUBLIC_PROCESS_TIMEOUT");
+  }
   let timer;
   try {
     return await Promise.race([

@@ -72,6 +72,13 @@ Thank you to Edward Kim and the rhwp contributors for making this optional Rust/
 
 Thank you to the modelcontextprotocol maintainers and contributors for the TypeScript MCP implementation.
 
+## saxes and xmlchars
+
+- [saxes 6.0.0](https://github.com/lddubeau/saxes) (ISC) by Louis-Dominique Dubeau and contributors
+- [xmlchars 2.2.0](https://github.com/lddubeau/xmlchars) (MIT) by Louis-Dominique Dubeau and contributors
+
+The section reader uses SAX events to inspect character references and measure generated table rows.
+
 ## xmldom
 
 - Repository: <https://github.com/xmldom/xmldom>

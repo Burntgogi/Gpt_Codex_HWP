@@ -39,49 +39,37 @@ jobs:
           ref: ${{ inputs.release_ref }}
           persist-credentials: false
           fetch-depth: 0
-      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
         with:
-          node-version: "22.22.2"
-          package-manager-cache: false
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
-        with:
-          python-version: "3.12"
-      - name: Assert Windows x64 runtime
-        run: node -e "if (process.platform !== 'win32' || process.arch !== 'x64') process.exit(1)"
-      - name: Assert exact immutable release tag
-        run: node -e "const { execFileSync } = require('node:child_process'); const s = process.env.EXPECTED_RELEASE_SHA; const r = process.env.RELEASE_REF; const v = process.env.RELEASE_VERSION; const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding:'utf8' }).trim(); const tag = execFileSync('git', ['tag', '--points-at', 'HEAD', '--list', r], { encoding:'utf8' }).trim(); if (!/^[0-9a-f]{40}$/.test(s) || !/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(r) || r !== 'v' + v || s !== head || tag !== r) process.exit(1)"
-      - name: Canonicalize Windows temporary root
-        run: node -e "const fs=require('node:fs'); const os=require('node:os'); const path=require('node:path'); const temp=fs.realpathSync.native(os.tmpdir()); const out=process.env.GITHUB_ENV; if (!path.isAbsolute(temp) || /[\r\n]/u.test(temp) || !path.isAbsolute(out) || /[\r\n]/u.test(out)) process.exit(1); fs.appendFileSync(out, 'TEMP=' + temp + '\nTMP=' + temp + '\n', 'utf8')"
-      - name: Pin npm
+          python-version: '3.12'
+      - run: rustup toolchain install 1.93.1 --profile minimal --component clippy,rustfmt
+      - run: 'python -m pip install --only-binary=:all: psutil Pillow z3-solver'
+      - name: Assert immutable release tag and version
+        shell: pwsh
         run: |
-          npm install --global npm@10.9.7 --ignore-scripts
-          if ((npm --version) -ne "10.9.7") { exit 1 }
-      - name: Install source dependencies without lifecycle scripts
-        run: npm ci --ignore-scripts --prefix packages/gpt-codex-hwp
-      - name: Configure neutral release identity
+          if ($env:RELEASE_VERSION -notmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $env:RELEASE_REF -cne "v$env:RELEASE_VERSION") { throw 'version' }
+          if ((git rev-parse HEAD) -cne $env:EXPECTED_RELEASE_SHA -or (git tag --points-at HEAD --list $env:RELEASE_REF) -cne $env:RELEASE_REF) { throw 'tag' }
+          if ((Get-Content plugins/gpt-codex-hwp/.codex-plugin/plugin.json -Raw | ConvertFrom-Json).version.Split('+')[0] -cne $env:RELEASE_VERSION) { throw 'plugin version' }
+      - name: Validate release executable and assemble checksums
+        shell: pwsh
+        env:
+          RUSTUP_TOOLCHAIN: '1.93.1'
         run: |
-          git config --local user.name "Gpt_Codex_HWP contributors"
-          git config --local user.email "224273819+Burntgogi@users.noreply.github.com"
-          git remote set-url origin "https://github.com/Burntgogi/Gpt_Codex_HWP.git"
-      - name: Run release 10 MiB production-path smoke
-        id: large
-        timeout-minutes: 30
-        run: node scripts/installed-runtime-smoke.mjs --large-detect 10
-      - name: Run the complete fail-closed release gate
-        run: npm run release:verify
-      - name: Build checksummed candidate outputs
-        env:
-          RELEASE_ARTIFACT_DIR: ${{ runner.temp }}/gpt-codex-hwp-release-artifacts
-        run: npm run release:artifacts -- --output "$env:RELEASE_ARTIFACT_DIR"
-      - name: Verify candidate outputs
-        env:
-          RELEASE_ARTIFACT_DIR: ${{ runner.temp }}/gpt-codex-hwp-release-artifacts
-        run: npm run verify:release-artifacts -- --artifacts "$env:RELEASE_ARTIFACT_DIR"
-      - name: Require checksum manifest and clean tree
-        env:
-          RELEASE_ARTIFACT_DIR: ${{ runner.temp }}/gpt-codex-hwp-release-artifacts
-        run: |
-          node -e "require('node:fs').accessSync(require('node:path').join(process.env.RELEASE_ARTIFACT_DIR, 'SHA256SUMS'))"
+          python -B packages/gpt-codex-hwp/benchmarks/verify-all.py
+          if ($LASTEXITCODE) { throw 'validation' }
+          $dir = Join-Path $env:RUNNER_TEMP 'gpt-codex-hwp-release-artifacts'
+          New-Item -ItemType Directory -Path $dir -ErrorAction Stop
+          $report = @(Get-ChildItem benchmark-output/native-review-*/verification.json)
+          if ($report.Count -ne 1) { throw 'multiple reports' }
+          $info = Get-Content -Raw -LiteralPath $report[0].FullName | ConvertFrom-Json
+          $pkg = $info.buildTestsPackages.result.package
+          if ((Get-FileHash -LiteralPath $pkg.path).Hash -ne $pkg.sha256) { throw 'package hash' }
+          $name = "gpt-codex-hwp-$env:RELEASE_VERSION.zip"
+          Copy-Item -LiteralPath $pkg.path -Destination (Join-Path $dir $name)
+          "$($pkg.sha256)  $name" | Set-Content -LiteralPath (Join-Path $dir 'SHA256SUMS') -Encoding ascii
+          @{commit=$env:EXPECTED_RELEASE_SHA; sha256=$pkg.sha256; host=$pkg.host} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $dir 'provenance.json') -Encoding utf8
+          cargo metadata --locked --format-version 1 --manifest-path packages/gpt-codex-hwp/rust/Cargo.toml | python packages/gpt-codex-hwp/scripts/sbom.py "$dir/gpt-codex-hwp-$env:RELEASE_VERSION.spdx.json"
+          if ($LASTEXITCODE) { throw 'sbom' }
           git diff --exit-code -- .
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v6.0.0
         with:

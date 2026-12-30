@@ -1,0 +1,32 @@
+[package]
+name = "codex-hwp-native"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.93"
+license-file = "../../../LICENSE"
+publish = false
+
+[[bin]]
+name = "codex-hwp-native"
+path = "main.rs"
+
+[dependencies]
+crc32fast = "1.5"
+simdutf8 = "0.1.5"
+memchr = "2.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+quick-xml = "0.41"
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+cfb = "0.16"
+flate2 = {version = "1", default-features = false, features = ["zlib-rs"]}
+base64 = "0.22"
+image = {version = "=0.25.10", default-features = false, features = ["png", "jpeg", "bmp"]}
+png = "0.18"
+tempfile = "3.23"
+resvg = {version = "0.47", default-features = false, features = ["text", "system-fonts", "memmap-fonts"]}
+sha2 = "0.10"
+same-file = "1"
+roxmltree = "0.21"
+ttf-parser = { version = "0.25", default-features = false }
+rustybuzz = { version = "0.20", default-features = false }
