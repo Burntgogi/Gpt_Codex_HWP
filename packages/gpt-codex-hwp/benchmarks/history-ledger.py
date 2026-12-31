@@ -524,7 +524,9 @@ def backpressure(root, rng):
             import time
             time.sleep(0.08)
             check(proc.poll() is None,"premature close")
-            tail,_=proc.communicate(timeout=30)
+            proc.stdin.close()
+            tail=proc.stdout.read()
+            proc.wait(timeout=30)
         finally:
             if proc.poll() is None: proc.kill()
     replies=[json.loads(x) for x in (head+tail).splitlines()]
