@@ -1,3 +1,9 @@
+# Rust execution boundary
+
+Run only in a dedicated local folder. The operator grants read access and exclusive creation inside a non-root folder. Symlinks, junctions, traversal and overwriting files are rejected. Do not share the folder with untrusted writers. The file checks are not an OS sandbox. Temporary indexed text can be stored unencrypted on disk. Treat results and embedded images as untrusted. The server does not execute document macros.
+
+> Historical notes for the retired Node release follow.
+
 # Security Boundaries
 
 This document states what Gpt_Codex_HWP trusts, what it refuses, and what its isolation mechanisms do not guarantee. It complements the private disclosure process in [`SECURITY.md`](../SECURITY.md).

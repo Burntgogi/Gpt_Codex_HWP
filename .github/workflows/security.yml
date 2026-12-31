@@ -34,18 +34,15 @@ jobs:
       - name: Assert exact feature head
         run: node -e "const { execFileSync } = require('node:child_process'); if (process.env.EXPECTED_SOURCE_REPOSITORY !== 'Burntgogi/Gpt_Codex_HWP') process.exit(1); if (process.env.EXPECTED_HEAD_SHA !== execFileSync('git', ['rev-parse', 'HEAD'], { encoding:'utf8' }).trim()) process.exit(1)"
       - name: Scan public tree
-        run: npm run security:scan-tree
+        run: node scripts/public-content-policy.mjs --tree
       - name: Scan every reachable Git object and identity
-        run: npm run security:scan-history
-      - name: Install source dependencies without lifecycle scripts
-        run: npm ci --ignore-scripts --prefix packages/gpt-codex-hwp
-      - name: Verify projected runtime is current
-        run: npm run runtime:check
-      - name: Audit source dependency lock
-        run: npm audit --package-lock-only --prefix packages/gpt-codex-hwp
-      - name: Audit distribution dependency lock
-        run: npm audit --package-lock-only --prefix plugins/gpt-codex-hwp
-      - name: Verify workflow, repository, and dependency policies
-        run: npm run test:policy
-      - name: Reject generated repository changes
-        run: git diff --exit-code -- .
+        run: node scripts/scan-public-history.mjs
+      - name: Verify public content and repository policy
+        run: node --test tests/public-content-policy.test.mjs tests/github-policy.test.mjs
+      - name: Check locked Rust dependencies
+        run: cargo metadata --locked --format-version 1 --manifest-path packages/gpt-codex-hwp/rust/Cargo.toml > /dev/null
+      - name: Review Rust advisories
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit --file packages/gpt-codex-hwp/rust/Cargo.lock
+      - run: git diff --exit-code -- .

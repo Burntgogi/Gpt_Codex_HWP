@@ -4,6 +4,25 @@ This file records release tags and their publication status. Work under `Unrelea
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-30
+
+### Highlights
+- Replaced the Node.js/TypeScript/Sharp runtime with a standalone Rust native engine (`codex-hwp-native`) requiring no Node.js, npm, Python, or external native libraries at runtime.
+- Eliminated LGPL runtime dependencies (`@img/sharp-libvips`); all 104 locked Rust external crates per platform use permissive licenses (`MIT`, `Apache-2.0`, `BSD-2/3`, `Zlib`, `0BSD`, `CC0-1.0`, `Unlicense`, `Unicode-3.0`) with verbatim `RUST-NOTICES.txt` bundled in every release archive.
+
+### Reading, Editing, and HWPX Generation
+- Implemented bounded streaming HWP 5 (OLE/CFB) and HWPX readers with session reuse (`reuse`, `snapshot_fingerprint`), UTF-16 range reads, multi-pattern search, style extraction, and image extraction.
+- Added standalone HWPX composition supporting multi-section layouts, columns, headers/footers, page numbers, merged tables, inline/floating images, footnotes/endnotes, equations, form filling, and preserve-format patching.
+
+### Standalone Preview Engine (`hwp_render_preview`)
+- Added `visual_font.rs` with shared `fontdb` resolution, direct `rustybuzz` run shaping, combining-mark/ZWJ cluster preservation, and optional `glyph_paths: true` SVG `<path>` outlining (with `.notdef` guard falling back to `<text>` when host fonts lack a script).
+- Implemented HWP-aligned layout rules including nested/merged table splitting, repeating headers, cell margins/vertical alignment, paragraph `condense` (space-only compression with 1 px floor), `relSz`, superscript/subscript baseline and height handling, tab stops/leaders, `SQUARE` wrap `vertOffset`, and cross-platform Windows/Linux/macOS font fallbacks (graceful estimation when no Korean font is installed).
+
+### Release & Verification Pipeline
+- Expanded `.github/workflows/release-verify.yml` to build and attest release archives across Windows x64, Linux x64, and macOS arm64.
+- Added automated PowerShell AST syntax and negative-input checks for Windows-only optional `bin/hancom-preview.ps1` without requiring Hancom COM on CI runners.
+- Updated `THIRD_PARTY_NOTICES.md`, `docs/native-engine.md`, and `docs/DEVELOPMENT.md` (including pre-release Hancom COM and macOS community review checklists).
+
 ## [0.3.8] - 2026-12-12
 
 - Cut verified public release tag with neutral contributor commit identity (`v0.3.7` tag was not published due to squash-merge committer mismatch in `release:artifacts`).

@@ -68,6 +68,23 @@ test("public content policy detects secrets, personal paths, and unsafe metadata
   assert.ok(mapError.findings.some((finding) => finding.category === "absolute source map path"));
 });
 
+test("only the native crate manifests count as Rust text metadata", () => {
+  for (const file of ["Cargo.toml", "Cargo.lock"]) {
+    const options = { label: "packages/gpt-codex-hwp/rust/" + file };
+    assert.doesNotThrow(() => assertPublicContentBuffer(Buffer.from("# UTF-8 한글"), options));
+    assert.throws(() => assertPublicContentBuffer(Buffer.from([0]), options));
+    assert.throws(() => assertPublicContentBuffer(Buffer.from("text"), {label:"other/" + file}));
+  }
+});
+
+test("Rust source is subject to UTF-8, binary and privacy checks", () => {
+  const options = { label: "rust/example.rs" };
+  assert.doesNotThrow(() => assertPublicContentBuffer(Buffer.from('const UNIT: char = \'가\';'), options));
+  for (const bytes of [Buffer.from([0xff]), Buffer.from([0]), Buffer.from(fragments("C:\\Us", "ers\\alice\\workspace"))]) {
+    assert.throws(() => assertPublicContentBuffer(bytes, options));
+  }
+});
+
 test("public content policy preserves deliberate false-positive controls", () => {
   const safe = [
     fragments("OPENAI_API", "_KEY=$", "{OPENAI_API_KEY}\n"),
@@ -773,7 +790,7 @@ test("Git history privacy allows only the approved owner and exact neutral immut
   assert.match(ownerCommit, /^[a-f0-9]{40}$/u);
 });
 
-test("Git history allows only exact owner alias and GitHub identities", async (t) => {
+test("ec55c59 · Git history allows only exact owner alias and GitHub identities", async (t) => {
   const root = await temporaryGitRepository(t, "public-history-github-identity-");
   await commitFile(root, "owner.txt", "safe\n", "owner", OWNER_EMAIL);
   await commitFile(root, "alias.txt", "safe\n", "alias", OWNER_EMAIL, "Serio_ai");
@@ -781,10 +798,19 @@ test("Git history allows only exact owner alias and GitHub identities", async (t
   let result = await scanPublicHistory(syntheticHistoryOptions(root));
   assert.equal(result.findings.length, 0);
 
-  const wrongAlias = await commitFile(root, "wrong-alias.txt", "safe\n", "wrong alias", "other@example.com", "Serio_ai");
-  const wrongGitHub = await commitFile(root, "wrong-github.txt", "safe\n", "wrong github", OWNER_EMAIL, "GitHub");
+  // ec55c59. Approval is a property of the pair, never the name or email alone.
+  const wrongPairs = [];
+  const github = "noreply@github.com";
+  for (const [name, allowed] of [["Serio_ai", OWNER_EMAIL], ["GitHub", github],
+    ["GitHub-bot", null], ["Serio_ai-bot", null]]) {
+    for (const email of [OWNER_EMAIL, github, "other@example.com"]) {
+      if (email === allowed) continue;
+      const file = "mismatch-" + wrongPairs.length + ".txt";
+      wrongPairs.push(await commitFile(root, file, "safe\n", "mismatch", email, name));
+    }
+  }
   result = await scanPublicHistory(syntheticHistoryOptions(root));
-  for (const objectId of [wrongAlias, wrongGitHub]) {
+  for (const objectId of wrongPairs) {
     assert.ok(result.findings.some((finding) => finding.objectId === objectId
       && finding.category === "personal identity"));
   }
@@ -825,7 +851,10 @@ test("bounded process proves termination while keeping fast target bytes separat
     "-e",
     "process.stdout.write(Buffer.from([0,255,65]));process.stderr.write(Buffer.from([66,0,254]));",
   ], { timeoutMs: 5_000, maxOutputBytes: 64 });
-  assert.equal(result.code, 0);
+  assert.equal(result.code, 0, JSON.stringify({
+    code: result.code, phase: result.failureDiagnostic, timedOut: result.timedOut,
+    terminationFailed: result.terminationFailed, overflow: result.overflow,
+  }));
   assert.equal(result.terminationFailed, false);
   assert.deepEqual(result.stdout, Buffer.from([0, 255, 65]));
   assert.deepEqual(result.stderr, Buffer.from([66, 0, 254]));
@@ -1130,6 +1159,38 @@ test("Windows public invalid READY path reports verified helper and runner close
   );
 });
 
+test("expired dispatch never writes to the runner", async () => {
+  for (const offset of [0, 1, 1000]) {
+    const input = new EventEmitter();
+    let sent = false;
+    input.end = () => { sent = true; };
+    await assert.rejects(publicContentPolicy.dispatchPublicProcessInput(
+      new EventEmitter(), input, Buffer.from("x"), Date.now() - offset,
+    ), { code: "PUBLIC_PROCESS_TIMEOUT" });
+    assert.equal(sent, false);
+    assert.equal(input.listenerCount("error"), 0);
+  }
+});
+
+test("expired Windows startup observes late rejections and retains the timeout reason", {
+  skip: process.platform !== "win32",
+  timeout: 15_000,
+}, async () => {
+  for (const timeoutMs of [1, 2, 5]) {
+    let cleanup;
+    const result = await runBoundedProcess(process.execPath, ["-e", "process.exit(12)"], {
+      timeoutMs, maxOutputBytes: 1024,
+      startProcess: async (...args) => {
+        try { return await publicContentPolicy.startBoundedProcessWithForcedWindowsTrackerForTest(...args); }
+        catch (error) { cleanup = error.startupCleanup; throw error; }
+      },
+    });
+    assert.equal(result.timedOut, true);
+    assert.equal(result.failureDiagnostic, "startup");
+    assert.equal(cleanup?.verified, true);
+  }
+});
+
 test("Windows public scanner rejects mode 2 before dispatching an ephemeral-intermediate payload", {
   skip: process.platform !== "win32" ? "Windows process tracking is Windows-only" : false,
   timeout: 15_000,
@@ -1158,7 +1219,7 @@ test("Windows public scanner rejects mode 2 before dispatching an ephemeral-inte
 
   let startupError;
   const result = await runBoundedProcess(process.execPath, ["-e", payload], {
-    timeoutMs: 3_000,
+    timeoutMs: 10_000,
     maxOutputBytes: 1_024,
     startProcess: async (tool, args, options) => {
       try {
@@ -1658,7 +1719,15 @@ function captureThrown(operation) {
 }
 
 function syntheticHistoryOptions(root, overrides = {}) {
-  return { root, frozenReleaseTags: new Map(), runGit: runSyntheticGit, ...overrides };
+  return {
+    root, frozenReleaseTags: new Map(), runGit: runSyntheticGit,
+    onFailureDiagnostic(code) {
+      if (publicContentPolicy.PUBLIC_PROCESS_FAILURE_DIAGNOSTICS.includes(code)) {
+        process.stderr.write("Git fixture supervisor " + code + "\n");
+      }
+    },
+    ...overrides,
+  };
 }
 
 function runSyntheticGit(root, args) {

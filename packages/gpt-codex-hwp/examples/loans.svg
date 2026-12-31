@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380">
+  <rect width="1200" height="380" fill="#f2f6fa" rx="22"/>
+  <g fill="#16324a">
+    <text font-family="Malgun Gothic" x="54" y="65" font-size="36" font-weight="700">월별 전체 대출</text>
+    <text font-family="Malgun Gothic" x="1140" y="65" font-size="27" text-anchor="end">단위  권</text>
+    <text font-family="Malgun Gothic" font-size="32" x="54" y="153">1월</text>
+    <rect x="160" y="119" width="624" height="44" rx="6" fill="#7798b7"/>
+    <text font-family="Malgun Gothic" font-size="32" x="804" y="153" font-weight="700">1,200</text>
+    <text font-family="Malgun Gothic" font-size="32" x="54" y="235">2월</text>
+    <rect x="160" y="201" width="702" height="44" rx="6" fill="#476e94"/>
+    <text font-family="Malgun Gothic" font-size="32" x="882" y="235" font-weight="700">1,350</text>
+    <text font-family="Malgun Gothic" font-size="32" x="54" y="317">3월</text>
+    <rect x="160" y="283" width="811.2" height="44" rx="6" fill="#087b71"/>
+    <text font-family="Malgun Gothic" font-size="32" x="991.2" y="317" font-weight="700">1,560</text>
+  </g>
+</svg>

@@ -1,3 +1,5 @@
+> Historical Node-based release. See the current README for the Rust package.
+
 # Reproduce issue #25
 
 The fixture uses the real Markdown generator, font normalization, and
@@ -18,20 +20,17 @@ directory argument must not already exist. Keep these generated artifacts outsid
 the repository. Open both HWPX files in Hancom separately for a native-layout
 comparison; synthetic reflow alone cannot establish native layout correctness.
 
-The first command is a standalone RED reproducer, outside the normal test profile.
-It reports two passing control cases and two failing table-padding cases, with a last baseline of
-356.70 pt, a row bottom of 356.79 pt, and requested bottom padding of 1.41 pt.
-The baseline is already inside the reserved padding, before accounting for glyph
-descenders. The PNG also shows the lower border crossing the last Korean line.
-After correcting the renderer, move the passing regression cases into the normal
-source test profile. The normal CI failure and skip rules are unchanged.
+The original fixture placed its last baseline at 356.70 pt with a row bottom
+at 356.79 pt, leaving less than the requested 1.41 pt bottom padding. The
+renderer measured text without margins and applied the top margin when drawing.
+The generator now sets each eligible row to at least the maximum measured
+content height plus both margins and updates the table total. The renderer is
+unchanged. Existing files, merged cells, nested tables and multi-paragraph
+cells are outside this adjustment.
 
-The table-only and table-plus-image documents both reproduce this defect. In the
-vendored renderer, `cellContentExtent` measures line extents without cell margins;
-`measureTableHeight` and `drawTable` pass that extent to `solveRowHeights`, while
-`drawTable` adds top padding when drawing the text. This identifies a synthetic
-row-height inconsistency independently of native Hancom behavior. This patch
-does not modify the vendored renderer or claim the HWPX generator is cleared.
+All four geometry checks now pass. The normal validation regression suite
+also checks a generated Korean table with two pictures, manifest links, PNG
+contents, bottom padding and a round trip through the read tool.
 
 The current `after-paragraph` image case reserves its full height and passes the
 neighboring-paragraph geometry check. The image-overlap report is not reproduced

@@ -56,6 +56,7 @@ coverage/
 .nyc_output/
 /dist/
 /packages/gpt-codex-hwp/dist/
+/packages/gpt-codex-hwp/rust/target/
 build/
 
 # Local verification, benchmark, and release output

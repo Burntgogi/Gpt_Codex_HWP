@@ -1,3 +1,9 @@
+# Native development
+
+Use the Rust build and tests described in docs/DEVELOPMENT.md. Review pending output paths and avoid committing test documents or local reports.
+
+> Historical notes for the retired Node release follow.
+
 # Contributing
 
 Thank you for helping improve Gpt_Codex_HWP. Public issue and pull-request

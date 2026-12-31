@@ -1,3 +1,41 @@
+# Gpt_Codex_HWP v0.4.0 Release Notes
+
+- Prepared: 2026-12-30
+- Plugin version: `0.4.0+codex.20261230230500`
+- Native crate version: `codex-hwp-native 0.4.0`
+
+[한국어](RELEASE_NOTES.md) | [README](README.en.md) | [Native Engine Guide](docs/native-engine.md)
+
+## Key Changes
+
+### 1. Standalone Rust Native Engine
+- Replaced the legacy Node.js / TypeScript / Sharp runtime with a single self-contained Rust executable (`codex-hwp-native`) requiring no Node.js, npm, or Python at runtime.
+- Removed the LGPL runtime dependency (`@img/sharp-libvips`); all 104 locked external Rust crates per platform use permissive licenses (`MIT`, `Apache-2.0`, `BSD-2/3`, `Zlib`, `0BSD`, `CC0-1.0`, `Unlicense`, `Unicode-3.0`), with verbatim `RUST-NOTICES.txt` and `SHA256SUMS` packaged into every release archive.
+- Provides all 9 MCP tools (`hwp_read`, `hwp_detect_format`, `hwp_validate`, `hwp_generate_hwpx`, `hwp_render_preview`, `hwp_create_svg_asset`, `hwp_patch_document`, `hwp_fill_form`, `hwp_insert_image`) and `oneshot` mode in one binary.
+
+### 2. Standalone Preview Engine (`hwp_render_preview`)
+- Added shared font resolution and caching (`visual_font.rs`), direct `rustybuzz` run shaping, combining-mark/ZWJ cluster preservation, and optional `glyph_paths: true` SVG `<path>` outlining (with `.notdef` guard falling back cleanly to `<text>` when host fonts lack a script).
+- Implemented merged/nested table splitting, repeating table headers, cell margins/vertical alignment, tab stops/leaders, space-only `condense` compression (with 1 px floor), per-script `relSz`, superscript/subscript metrics, `SQUARE` wrap `vertOffset`, and HWP-aligned baseline/spacing rules.
+- **Cross-platform font fallbacks**: resolves vanilla Windows (`Malgun Gothic`/`Batang`), Linux (`Noto Sans/Serif CJK KR`/`NanumGothic`/`UnDotum`), and macOS (`Apple SD Gothic Neo`/`AppleMyungjo`) fonts automatically, and degrades cleanly to deterministic 1 em estimation + `<text>` fallback in minimal Linux containers without Korean fonts.
+
+### 3. Release & Verification Pipeline
+- Expanded `.github/workflows/release-verify.yml` to a 3-OS release matrix (Windows x64, Linux x64, macOS arm64) producing per-platform ZIPs, SPDX SBOMs, provenance records, combined `SHA256SUMS`, and `actions/attest` attestations.
+- Added automated PowerShell AST syntax and negative-input rejection checks for the optional Windows `bin/hancom-preview.ps1` helper without requiring Hancom COM on CI runners.
+
+## Known Limitations & Guidance
+- Standalone Rust preview targets **structural and visual equivalence** offline across platforms and does not guarantee exact RGB pixel identity with Hancom HWP. For final print verification of complex merged tables or equations on Windows, use the optional `bin/hancom-preview.ps1` script or Hancom HWP directly.
+- When redistributing SVGs produced with `glyph_paths: true`, prefer OFL fonts (`Noto Sans CJK KR`, `NanumGothic`) rather than proprietary system/Hancom fonts to avoid outline-embedding license restrictions.
+
+## macOS Community Review Request
+If you are testing on Apple Silicon or Intel macOS, please run and share results for:
+1. `cargo test --locked --release --manifest-path packages/gpt-codex-hwp/rust/Cargo.toml`
+2. `python -B packages/gpt-codex-hwp/benchmarks/verify-all.py`
+3. `hwp_render_preview` (both default `<text>` and `glyph_paths: true`) on a Korean HWPX document, reporting macOS version, `measured_glyphs`/`unmeasured_glyphs` (`Apple SD Gothic Neo`/`AppleMyungjo` resolution), and any layout issues.
+
+---
+
+> Historical Node-based release. See the current README for the Rust package.
+
 # Gpt_Codex_HWP v0.3.8 Release Notes
 
 Verified public release including owner-only POSIX permissions (`0o600`) for Markdown files exported by `hwp_read`, the Hono security update, and `cross-spawn` 7.1.2 in both source and distribution lockfiles. (`v0.3.7` tag was left unpublished due to commit identity mismatch in the release gate.)
