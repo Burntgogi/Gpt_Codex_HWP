@@ -15,6 +15,17 @@ OUTPUT=REPO/"benchmark-output"
 TARGET=ROOT/"build/native"
 WORKER="codex-hwp-native"+(".exe" if os.name=="nt" else "")
 ENV=dict(os.environ,CARGO_TARGET_DIR=str(TARGET))
+_REMAPS=[]
+_CARGO_HOME=Path(os.environ["CARGO_HOME"]) if os.environ.get("CARGO_HOME") else Path.home()/".cargo"
+for _src,_dst in ((_CARGO_HOME,"/cargo"),(Path.home(),"/builder"),(REPO,"/src")):
+    _s=str(_src)
+    if _s:
+        _REMAPS.extend(["--remap-path-prefix",f"{_s}={_dst}"])
+_EXISTING=os.environ.get("CARGO_ENCODED_RUSTFLAGS","")
+if _EXISTING:
+    ENV["CARGO_ENCODED_RUSTFLAGS"]=_EXISTING+"\x1f"+"\x1f".join(_REMAPS)
+else:
+    ENV["CARGO_ENCODED_RUSTFLAGS"]="\x1f".join(_REMAPS)
 
 def run(*args):
     return subprocess.run(args,check=True,stdout=subprocess.PIPE,cwd=ROOT,env=ENV).stdout.decode("utf8")
